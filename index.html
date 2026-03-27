@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+ <meta charset="UTF-8">
+ <meta name="viewport" content="width=device-width, initial-scale=1.0">
+ <title>运动心率计算器 - 专业心率区间计算</title>
+ <style>
+ * {
+ box-sizing: border-box;
+ margin: 0;
+ padding: 0;
+ }
+ body {
+ font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+ min-height: 100vh;
+ background: linear-gradient(135deg, #1e5799 0%, #2989d8 50%, #7bbafe 100%);
+ display: flex;
+ align-items: center;
+ justify-content: center;
+ padding: 15px;
+ }
+ .container {
+ background: rgba(255, 255, 255, 0.96);
+ border-radius: 20px;
+ padding: 30px 25px;
+ box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+ width: 100%;
+ max-width: 420px;
+ animation: fadeIn 0.6s ease-out;
+ }
+ @keyframes fadeIn {
+ from { opacity: 0; transform: translateY(20px); }
+ to { opacity: 1; transform: translateY(0); }
+ }
+ h1 {
+ color: #1a5fb4;
+ text-align: center;
+ margin-bottom: 8px;
+ font-size: 24px;
+ }
+ .subtitle {
+ text-align: center;
+ color: #666;
+ margin-bottom: 25px;
+ font-size: 14px;
+ }
+ .form-group {
+ margin-bottom: 18px;
+ }
+ label {
+ display: block;
+ margin-bottom: 6px;
+ font-weight: 600;
+ color: #333;
+ font-size: 14px;
+ }
+ input, select {
+ width: 100%;
+ padding: 12px;
+ border: 2px solid #e0e7ff;
+ border-radius: 10px;
+ font-size: 16px;
+ transition: all 0.3s;
+ background: white;
+ }
+ input:focus, select:focus {
+ outline: none;
+ border-color: #1a5fb4;
+ box-shadow: 0 0 0 4px rgba(26, 95, 180, 0.1);
+ }
+ .row {
+ display: grid;
+ grid-template-columns: 1fr 1fr;
+ gap: 12px;
+ }
+ .calc-method {
+ background: #f8fafc;
+ padding: 12px;
+ border-radius: 10px;
+ margin-bottom: 18px;
+ }
+ .calc-method h4 {
+ margin-bottom: 8px;
+ color: #475569;
+ font-size: 13px;
+ }
+ .method-options {
+ display: grid;
+ grid-template-columns: 1fr 1fr;
+ gap: 8px;
+ }
+ .result-section {
+ display: none;
+ animation: slideUp 0.4s ease-out;
+ }
+ .result-section.show {
+ display: block;
+ }
+ @keyframes slideUp {
+ from { opacity: 0; transform: translateY(10px); }
+ to { opacity: 1; transform: translateY(0); }
+ }
+ .max-heart-rate {
+ background: linear-gradient(to right, #eff6ff, #dbeafe);
+ padding: 15px;
+ border-radius: 12px;
+ text-align: center;
+ margin-bottom: 15px;
+ }
+ .max-heart-rate h3 {
+ color: #1a5fb4;
+ font-size: 14px;
+ margin-bottom: 8px;
+ }
+ .max-hr-value {
+ font-size: 32px;
+ font-weight: bold;
+ color: #1a5fb4;
+ }
+ .safety-range {
+ background: linear-gradient(to right, #fef3c7, #fde68a);
+ padding: 15px;
+ border-radius: 12px;
+ margin-bottom: 15px;
+ text-align: center;
+ }
+ .safety-range h3 {
+ color: #92400e;
+ font-size: 14px;
+ margin-bottom: 8px;
+ }
+ .safety-value {
+ font-size: 36px;
+ font-weight: bold;
+ color: #dc2626;
+ animation: pulse 2s infinite;
+ }
+ @keyframes pulse {
+ 0%, 100% { transform: scale(1); }
+ 50% { transform: scale(1.03); }
+ }
+ .zones-container {
+ margin-top: 15px;
+ }
+ .zones-container h3 {
+ color: #333;
+ font-size: 16px;
+ margin-bottom: 10px;
+ }
+ .zone-item {
+ padding: 10px;
+ border-radius: 8px;
+ margin-bottom: 8px;
+ }
+ .zone-z1 { background: #ecfccb; }
+ .zone-z2 { background: #bbf7d0; }
+ .zone-z3 { background: #93c5fd; }
+ .zone-z4 { background: #fdba74; }
+ .zone-z5 { background: #fca5a5; }
+ .zone-header {
+ display: flex;
+ justify-content: space-between;
+ font-weight: bold;
+ margin-bottom: 3px;
+ font-size: 14px;
+ }
+ .zone-range {
+ font-weight: normal;
+ font-size: 13px;
+ }
+ .zone-desc {
+ font-size: 12px;
+ color: #333;
+ }
+ .training-tips {
+ margin-top: 15px;
+ background: #f1f5f9;
+ padding: 15px;
+ border-radius: 12px;
+ }
+ .training-tips h4 {
+ color: #334155;
+ margin-bottom: 8px;
+ font-size: 14px;
+ }
+ .training-tips ul {
+ padding-left: 18px;
+ font-size: 13px;
+ line-height: 1.6;
+ color: #475569;
+ }
+ .tips {
+ margin-top: 15px;
+ padding: 12px;
+ background: #fef3c7;
+ border-radius: 12px;
+ font-size: 13px;
+ color: #92400e;
+ line-height: 1.6;
+ }
+ .tips strong {
+ font-size: 14px;
+ }
+ .formula-note {
+ text-align: center;
+ margin-top: 10px;
+ font-size: 12px;
+ color: #64748b;
+ }
+ </style>
+</head>
+<body>
+ <div class="container">
+ <h1>❤️ 运动心率计算器</h1>
+ <p class="subtitle">专业心率区间计算，安全运动更健康</p>
+ 
+ <div class="row">
+ <div class="form-group">
+ <label for="age">年龄</label>
+ <input type="number" id="age" placeholder="例如：45" min="1" max="120" value="">
+ </div>
+ <div class="form-group">
+ <label for="restingHR">静息心率</label>
+ <input type="number" id="restingHR" placeholder="早晨醒后测" min="40" max="100" value="60">
+ </div>
+ </div>
+
+ <div class="row">
+ <div class="form-group">
+ <label for="gender">性别</label>
+ <select id="gender">
+ <option value="male">男</option>
+ <option value="female">女</option>
+ </select>
+ </div>
+ <div class="form-group">
+ <label for="fitness">训练水平</label>
+ <select id="fitness">
+ <option value="beginner">初学者</option>
+ <option value="intermediate">中级</option>
+ <option value="advanced">高级</option>
+ <option value="athlete">运动员</option>
+ </select>
+ </div>
+ </div>
+
+ <div class="calc-method">
+ <h4>最大心率计算公式</h4>
+ <div class="method-options">
+ <label style="display: flex; align-items: center; font-weight: normal; margin: 0;">
+ <input type="radio" name="method" value="standard" checked style="width: auto; margin-right: 5px;">
+ 标准 (220 - 年龄)
+ </label>
+ <label style="display: flex; align-items: center; font-weight: normal; margin: 0;">
+ <input type="radio" name="method" value="tanaka" style="width: auto; margin-right: 5px;">
+ 田中法 (208 - 0.7×年龄)
+ </label>
+ <label style="display: flex; align-items: center; font-weight: normal; margin: 0;">
+ <input type="radio" name="method" value="gellish" style="width: auto; margin-right: 5px;">
+ Gellish (207 - 0.7×年龄)
+ </label>
+ <label style="display: flex; align-items: center; font-weight: normal; margin: 0;">
+ <input type="radio" name="method" value="haskell" style="width: auto; margin-right: 5px;">
+ Haskell (210 - 0.5×年龄)
+ </label>
+ </div>
+ </div>
+
+ <div class="result-section" id="resultSection">
+ <div class="max-heart-rate">
+ <h3>预估最大心率</h3>
+ <div class="max-hr-value" id="maxHRValue">--</div>
+ <div style="font-size: 12px; color: #64748b8;">次/分钟</div>
+ </div>
+
+ <div class="safety-range">
+ <h3>⚠️ 中年人推荐安全范围</h3>
+ <div class="safety-value" id="safetyRange">-- ~ --</div>
+ <div style="font-size: 12px; color: #92400e;">次/分钟 (60% ~ 70% 最大心率)</div>
+ </div>
+
+ <div class="zones-container">
+ <h3>完整心率训练区间</h3>
+ <div id="zonesList"></div>
+ </div>
+
+ <div class="training-tips">
+ <h4>💪 每周训练建议</h4>
+ <ul>
+ <li><strong>Z2 燃脂区 (60-70%):</strong> 每周 150分钟，3-5次 × 30-45分钟</li>
+ <li><strong>Z3 有氧区 (70-80%):</strong> 每周 2-3次 × 20-30分钟</li>
+ <li><strong>Z4 乳酸阈值 (80-90%):</strong> 每周 1-2次 × 10-20分钟</li>
+ <li><strong>Z1 恢复区 (50-60%):</strong> 每周 1-2次 低强度活动</li>
+ </ul>
+ </div>
+
+ <div class="tips">
+ <strong>💡 中老年人健康提醒：</strong><br>
+ 建议以 Z1-Z2 低强度训练为主，控制心率不超过安全范围，避免运动强度过大对心脏造成负担，循序渐进更长寿。
+ </div>
+ </div>
+
+ <div class="formula-note">
+ 基于最新运动心率科学研究，多种计算方法可选
+ </div>
+ </div>
+
+ <script>
+ const ageInput = document.getElementById('age');
+ const restingHRInput = document.getElementById('restingHR');
+ const genderSelect = document.getElementById('gender');
+ const fitnessSelect = document.getElementById('fitness');
+ const methodInputs = document.querySelectorAll('input[name="method"]');
+ const resultSection = document.getElementById('resultSection');
+ const maxHRValue = document.getElementById('maxHRValue');
+ const safetyRange = document.getElementById('safetyRange');
+ const zonesList = document.getElementById('zonesList');
+
+ // 所有输入变化时重新计算
+ [ageInput, restingHRInput].forEach(input => {
+ input.addEventListener('input', calculate);
+ });
+ [genderSelect, fitnessSelect].forEach(select => {
+ select.addEventListener('change', calculate);
+ });
+ methodInputs.forEach(input => {
+ input.addEventListener('change', calculate);
+ });
+
+ function calculateMaxHR(method, age, gender, fitness) {
+ let base = 0;
+ switch(method) {
+ case 'standard': 
+ base = 220 - age;
+ break;
+ case 'tanaka': 
+ base = 208 - 0.7 * age;
+ break;
+ case 'gellish': 
+ base = 207 - 0.7 * age;
+ break;
+ case 'haskell': 
+ base = 210 - 0.5 * age - 0.01 * age * age;
+ break;
+ default: 
+ base = 220 - age;
+ }
+ // 性别修正：女性最大心率通常比男性略高 2-3 次
+ if (gender === 'female') {
+ base += 2;
+ }
+ // 训练水平修正：运动员/高阶训练者最大心率略有调整
+ switch(fitness) {
+ case 'beginner':
+ // 初学者不变
+ break;
+ case 'intermediate':
+ base -= 1;
+ break;
+ case 'advanced':
+ base -= 2;
+ break;
+ case 'athlete':
+ base -= 3;
+ break;
+ }
+ return base;
+ }
+
+ function calculate() {
+ const age = parseInt(ageInput.value);
+ const restingHR = parseInt(restingHRInput.value) || 60;
+ 
+ if (!age || age <= 0 || age > 120) {
+ resultSection.classList.remove('show');
+ return;
+ }
+
+ resultSection.classList.add('show');
+
+ // 获取选中的计算方法
+ let selectedMethod = 'standard';
+ methodInputs.forEach(input => {
+ if (input.checked) selectedMethod = input.value;
+ });
+
+ // 获取性别
+ const gender = genderSelect.value;
+ // 获取训练水平
+ const fitness = fitnessSelect.value;
+
+ // 计算最大心率
+ const maxHR = Math.round(calculateMaxHR(selectedMethod, age, gender, fitness));
+ maxHRValue.textContent = maxHR;
+
+ // 计算中年人推荐安全范围
+ const safetyMin = Math.round(maxHR * 0.6);
+ const safetyMax = Math.round(maxHR * 0.7);
+ safetyRange.textContent = `${safetyMin} ~ ${safetyMax}`;
+
+ // 使用储备心率法 (Karvonen公式) 计算各区间
+ // 目标心率 = 静息心率 + (最大心率 - 静息心率) × 强度百分比
+ const restingHRVal = restingHR || 60;
+ const hrReserve = maxHR - restingHRVal;
+
+ // 区间定义（百分比）
+ const zones = [
+ {
+ zone: 'Z1',
+ name: '热身/恢复区',
+ minPct: 50,
+ maxPct: 60,
+ desc: '促进恢复，提高血液循环，适合热身和放松整理',
+ cls: 'zone-z1'
+ },
+ {
+ zone: 'Z2',
+ name: '燃脂区',
+ minPct: 60,
+ maxPct: 70,
+ desc: '最佳脂肪燃烧，提升基础耐力，中年人推荐首选',
+ cls: 'zone-z2'
+ },
+ {
+ zone: 'Z3',
+ name: '有氧区',
+ minPct: 70,
+ maxPct: 80,
+ desc: '增强心肺功能，提高运动经济性',
+ cls: 'zone-z3'
+ },
+ {
+ zone: 'Z4',
+ name: '乳酸阈值区',
+ minPct: 80,
+ maxPct: 90,
+ desc: '提升乳酸耐受力，提高耐力成绩',
+ cls: 'zone-z4'
+ },
+ {
+ zone: 'Z5',
+ name: '无氧区',
+ minPct: 90,
+ maxPct: 100,
+ desc: '发展爆发力和最大摄氧量，专业训练慎用',
+ cls: 'zone-z5'
+ }
+ ];
+
+ let html = '';
+ zones.forEach(zone => {
+ let minHR, maxHRZone;
+ if (hrReserve > 0) {
+ // 使用储备心率法计算
+ minHR = Math.round(restingHRVal + hrReserve * zone.minPct / 100);
+ maxHRZone = Math.round(restingHRVal + hrReserve * zone.maxPct / 100);
+ } else {
+ // 回退到最大心率百分比法
+ minHR = Math.round(maxHR * zone.minPct / 100);
+ maxHRZone = Math.round(maxHR * zone.maxPct / 100);
+ }
+ html += `
+ <div class="zone-item ${zone.cls}">
+ <div class="zone-header">
+ <span>${zone.zone} ${zone.name}</span>
+ <span class="zone-range">${minHR} ~ ${maxHRZone} bpm</span>
+ </div>
+ <div class="zone-desc">${zone.desc}</div>
+ </div>
+ `;
+ });
+ zonesList.innerHTML = html;
+
+ // 重新计算中年人推荐安全范围（同样用储备心率法）
+ let safetyMinCalc, safetyMaxCalc;
+ if (hrReserve > 0) {
+ safetyMinCalc = Math.round(restingHRVal + hrReserve * 0.6);
+ safetyMaxCalc = Math.round(restingHRVal + hrReserve * 0.7);
+ } else {
+ safetyMinCalc = Math.round(maxHR * 0.6);
+ safetyMaxCalc = Math.round(maxHR * 0.7);
+ }
+ safetyRange.textContent = `${safetyMinCalc} ~ ${safetyMaxCalc}`;
+ }
+
+ // URL参数回填
+ const urlParams = new URLSearchParams(window.location.search);
+ const ageParam = urlParams.get('age');
+ if (ageParam) {
+ ageInput.value = ageParam;
+ calculate();
+ }
+ </script>
+</body>
+</html>
